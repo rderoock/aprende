@@ -18,6 +18,11 @@ from pathlib import Path
 
 from comun.charter import language_name
 
+
+def named(code: str) -> str:
+    name = language_name(code)
+    return name["es"] if name["es"] == name["en"] else f"{name['es']} / {name['en']}"
+
 from .drive import Drive, DriveError
 
 
@@ -45,7 +50,7 @@ def check(args) -> None:
     print("  La carta permite entrenar. / The charter allows training." if allowed else
           "  La carta no permite entrenar. / The charter does not allow training.")
     for language, row in sorted(drive.summary().items()):
-        print(f"  {language_name(language)} ({language}): {row['samples']} muestras / samples, "
+        print(f"  {named(language)} ({language}): {row['samples']} muestras / samples, "
               f"{row['train']} con permiso para entrenar / with training consent")
         for model in drive.models(language)[:3]:
             print(f"    modelo / model {model['id']}: {model['before']['cer']}% -> {model['after']['cer']}% "
@@ -69,7 +74,7 @@ def train(args) -> None:
     if device == "auto":
         import torch
         device = "cuda" if torch.cuda.is_available() else "cpu"
-    print(f"\n  {language_name(args.language)} ({args.language}) · {args.base} · {device}")
+    print(f"\n  {named(args.language)} ({args.language}) · {args.base} · {device}")
     started = time.monotonic()
     model = load(args.base, device)
     layers = None if args.layers == "all" else int(args.layers)

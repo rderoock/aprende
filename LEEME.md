@@ -31,6 +31,6 @@ Una de cada cinco muestras, más o menos, nunca se usa para entrenar; se elige p
 
 ## Estado
 
-Prototipo. Las pruebas entrenan un modelo pequeño de prueba en cada cambio. En Sala, la página de facilitación muestra los modelos de la memoria con sus resultados. Usar uno es un cambio de reglas que el grupo vota; luego Sala lo carga sobre el modelo de Meta en las reuniones en esa lengua.
+Prototipo. Las pruebas entrenan un modelo pequeño de prueba en cada cambio. Primera prueba con el modelo real (diciembre de 2026), mixteco del oeste de Juxtlahuaca, 40 clips del corpus público de Meta: 22 minutos sin GPU, y las letras con error en los 8 clips apartados bajaron de 35% a 19%. El modelo base ya había visto ese corpus, así que esto prueba que funciona, no cuánto ayudan las grabaciones de una comunidad. En Sala, la página de facilitación muestra los modelos de la memoria con sus resultados. Usar uno es un cambio de reglas que el grupo vota; luego Sala lo carga sobre el modelo de Meta en las reuniones en esa lengua.
 
 AGPL-3.0-or-later (ver LICENSE).

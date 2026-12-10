@@ -35,6 +35,8 @@ About one sample in five is never trained on, picked by a hash of its id, so it 
 
 Early prototype. The tests (`python -m pytest tests/`) train a tiny stand-in model on every change. A manual job fine-tunes the real model on Meta's public corpus to check the pipeline end to end; the base model has seen that corpus, so the job proves it works, not how much a group's own recordings help. That needs a community's recordings.
 
+First run (December 2026), Western Juxtlahuaca Mixtec, 40 clips from the corpus: 32 trained on (15 minutes of speech), 8 held out. Two passes over the top 4 layers took 22 minutes on a 2-core cloud machine with no GPU. Letters wrong on the held-out clips went from 35% to 19%, and the model reloaded from the encrypted drive heard all 8 the same way.
+
 In Sala, the facilitator page lists the drive's models with their scores. Using one is a rule change the group votes on; Sala then loads it over Meta's model for meetings in that language.
 
 AGPL-3.0-or-later (see LICENSE). Uses Meta's Omnilingual ASR and fairseq2 (Apache 2.0 and MIT) and PyTorch (BSD).
