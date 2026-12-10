@@ -6,7 +6,7 @@ Aprende Común trains a group's own speech model on recordings the group keeps. 
 
 The recordings are Sala's language samples: short clips with what was said, typed the community's way, saved encrypted on the group's drive. Each person agrees separately to the sample being used for testing and for training, and the group's charter has to allow training at all.
 
-The drive is carried, not uploaded. On a computer with more power (a desktop with a GPU at an organization the group trusts), Aprende unlocks the drive with the group's passphrase, reads the samples into memory, fine-tunes Meta's Omnilingual speech model, scores it on samples it did not train on, and writes the trained model and a report back to the drive, encrypted. Nothing else is written to that computer. Back in Sala, the group compares the scores and decides whether to use the model.
+The drive is carried, not uploaded. On a computer with more power (a desktop with a GPU at an organization the group trusts), Aprende unlocks the drive with the group's passphrase, reads the samples into memory, fine-tunes Meta's Omnilingual speech model, scores it on samples it did not train on, and writes the trained model and a report back to the drive, encrypted. Nothing else is written to that computer, but it does see the samples in memory while it trains, so it has to be one the group trusts (see [SECURITY.md](SECURITY.md)). Back in Sala, the group compares the scores and decides whether to use the model.
 
 ## Use
 

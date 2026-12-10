@@ -6,7 +6,7 @@ Aprende Común entrena un modelo de voz propio del grupo con grabaciones que el 
 
 Las grabaciones son las muestras de idioma de Sala: clips cortos con lo que se dijo, escrito como lo escribe la comunidad, guardados cifrados en la memoria del grupo. Cada persona da permiso aparte para probar y para entrenar, y la carta del grupo tiene que permitir entrenar.
 
-La memoria se lleva en mano; no se sube a ningún lado. En una computadora con más capacidad (una de escritorio con GPU, en una organización de confianza), Aprende abre la memoria con la clave del grupo, lee las muestras en la memoria RAM, ajusta el modelo de voz Omnilingual de Meta, lo califica con muestras que no usó para entrenar, y escribe el modelo y un informe de vuelta en la memoria, cifrados. No escribe nada más en esa computadora. De vuelta en Sala, el grupo compara los resultados y decide si lo usa.
+La memoria se lleva en mano; no se sube a ningún lado. En una computadora con más capacidad (una de escritorio con GPU, en una organización de confianza), Aprende abre la memoria con la clave del grupo, lee las muestras en la memoria RAM, ajusta el modelo de voz Omnilingual de Meta, lo califica con muestras que no usó para entrenar, y escribe el modelo y un informe de vuelta en la memoria, cifrados. No escribe nada más en esa computadora, pero sí ve las muestras en su memoria mientras entrena, así que tiene que ser una de confianza. De vuelta en Sala, el grupo compara los resultados y decide si lo usa.
 
 ## Uso
 

@@ -11,7 +11,8 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-COMUN_SOURCE="${COMUN_SOURCE:-git+https://github.com/rderoock/comun@main}"
+# Sala at a tested commit.
+COMUN_SOURCE="${COMUN_SOURCE:-git+https://github.com/rderoock/comun@d146278088e88a0e87bbbc896b7a2308e06911a8}"
 OMNI_SOURCE="https://github.com/facebookresearch/omnilingual-asr/archive/81f51e224ce9e74b02cc2a3eaf21b2d91d743455.tar.gz"
 GPU=0
 for arg in "$@"; do
