@@ -1,0 +1,40 @@
+# Aprende Común
+
+[Español](LEEME.md)
+
+Aprende Común trains a group's own speech model on recordings the group keeps. It is the second tool of Común, after [Sala Común](https://github.com/rderoock/comun).
+
+The recordings are Sala's language samples: short clips with what was said, typed the community's way, saved encrypted on the group's drive. Each person agrees separately to the sample being used for testing and for training, and the group's charter has to allow training at all.
+
+The drive is carried, not uploaded. On a computer with more power (a desktop with a GPU at an organization the group trusts), Aprende unlocks the drive with the group's passphrase, reads the samples into memory, fine-tunes Meta's Omnilingual speech model, scores it on samples it did not train on, and writes the trained model and a report back to the drive, encrypted. Nothing else is written to that computer. Back in Sala, the group compares the scores and decides whether to use the model.
+
+## Use
+
+Once, with internet, on the computer that trains:
+
+```
+scripts/install.sh --gpu        # or without --gpu: slow, but works
+```
+
+Then, with the drive plugged in:
+
+```
+.venv/bin/python -m aprende check /media/drive/data
+.venv/bin/python -m aprende train /media/drive/data --language jmx_Latn --hours 8
+```
+
+`check` shows what the drive holds, what the charter allows, and past models. `train` refuses if the charter does not allow training, if fewer than 10 samples have training consent, or if the computer swaps to disk (`sudo swapoff -a` first; zram is fine).
+
+By default it trains the top 8 layers of `omniASR_CTC_300M`. `--layers all` and `--base omniASR_CTC_1B` need a GPU.
+
+## What is held out
+
+About one sample in five is never trained on, picked by a hash of its id, so it stays held out as the group adds more. The before and after scores come from those samples, so they are honest, but small: with 20 samples, the score rests on four.
+
+## Status
+
+Early prototype. The tests (`python -m pytest tests/`) train a tiny stand-in model on every change. A manual job fine-tunes the real model on Meta's public corpus to check the pipeline end to end; the base model has seen that corpus, so the job proves it works, not how much a group's own recordings help. That needs a community's recordings.
+
+In Sala, the facilitator page lists the drive's models with their scores. Using one is a rule change the group votes on; Sala then loads it over Meta's model for meetings in that language.
+
+AGPL-3.0-or-later (see LICENSE). Uses Meta's Omnilingual ASR and fairseq2 (Apache 2.0 and MIT) and PyTorch (BSD).
