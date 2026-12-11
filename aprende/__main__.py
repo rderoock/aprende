@@ -23,7 +23,7 @@ def named(code: str) -> str:
     name = language_name(code)
     return name["es"] if name["es"] == name["en"] else f"{name['es']} / {name['en']}"
 
-from .drive import Drive, DriveError
+from .drive import Drive, DriveError, say_words
 
 
 def unencrypted_swap() -> list[str]:
@@ -54,7 +54,13 @@ def check(args) -> None:
               f"{row['train']} con permiso para entrenar / with training consent")
         for model in drive.models(language)[:3]:
             print(f"    modelo / model {model['id']}: {model['before']['cer']}% -> {model['after']['cer']}% "
-                  f"({len(model['trained_on'])} muestras / samples)")
+                  f"({len(model['trained_on'])} muestras / samples){say_words(model['after'])}")
+            gone = drive.withdrawn(language, model)
+            if gone:
+                print(f"    ! Entrenado con {len(gone)} muestra(s) que ya se borraron o perdieron el permiso. "
+                      f"Vuelvan a entrenar sin ellas y dejen de usar este modelo.\n"
+                      f"      Trained on {len(gone)} sample(s) since deleted or withdrawn. Retrain without them "
+                      "and stop using this model.")
     for device in unencrypted_swap():
         print(f"  ! Swap on {device}: memory can be written to disk during training. "
               "Turn it off first (sudo swapoff -a). / Apaguen el swap antes de entrenar.")
@@ -84,7 +90,7 @@ def train(args) -> None:
     minutes = round((time.monotonic() - started) / 60)
     lock = " (cifrado / encrypted)" if drive.encrypted else ""
     print(f"\n  Antes / Before:   {report['before']['cer']}% de letras con error / of letters wrong")
-    print(f"  Después / After:  {report['after']['cer']}%")
+    print(f"  Después / After:  {report['after']['cer']}%{say_words(report['after'])}")
     print(f"  Guardado / Saved: models/{args.language}/{model_id}{lock}, {minutes} min")
     print("  El grupo decide en Sala si lo usa. / The group decides in Sala whether to use it.\n")
 

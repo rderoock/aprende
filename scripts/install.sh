@@ -6,7 +6,8 @@
 #   COMUN_SOURCE=../comun scripts/install.sh   use a local copy of Sala instead of the pinned commit
 #
 # Everything goes in .venv here. Training data never touches this machine's disk; the base model
-# (public, from Meta) is cached in ~/.cache/fairseq2.
+# (public, from Meta) is downloaded now and cached in ~/.cache/fairseq2, so training needs no network.
+# Other base models (--base omniASR_CTC_1B) download on first use.
 
 set -euo pipefail
 
@@ -39,4 +40,6 @@ fi
 # fairseq2 needs numpy<2; pyarrow>=21 needs numpy>=2.
 $PIP install --quiet "omnilingual-asr @ $OMNI_SOURCE" "pyarrow>=20,<21"
 $PIP install --quiet -e "$HERE"
+echo "Downloading the base model (about 1.2 GB) so training can run with the network off."
+"$HERE/.venv/bin/python" -c "from aprende.model import load; load('omniASR_CTC_300M')"
 echo "Ready: $HERE/.venv/bin/python -m aprende check /path/to/drive/data"

@@ -7,6 +7,7 @@ group's model is a few hundred MB on top of the public base model instead of a f
 
 from __future__ import annotations
 
+import hashlib
 import io
 import unicodedata
 import wave
@@ -30,6 +31,15 @@ def waveform(wav: bytes) -> torch.Tensor:
 
 def clean(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).lower().split())
+
+
+def fingerprint(net: nn.Module) -> str:
+    """SHA-256 of a model's weights, so a report says exactly which base model it started from."""
+    h = hashlib.sha256()
+    for name, t in sorted(net.state_dict().items()):
+        h.update(name.encode())
+        h.update(t.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes())
+    return h.hexdigest()
 
 
 def ctc_collapse(ids: torch.Tensor) -> torch.Tensor:
@@ -57,6 +67,7 @@ class Omnilingual:
         self._decode = tokenizer.create_decoder(skip_special_tokens=True)
         self._unk = tokenizer.vocab_info.unk_idx
         self._pad = tokenizer.vocab_info.pad_idx or 0
+        self._unwritable: dict[str, bool] = {}
 
     def train(self) -> None:
         self.net.train()
@@ -75,6 +86,18 @@ class Omnilingual:
     def tokens(self, text: str) -> torch.Tensor:
         ids = self._encode(clean(text))
         return ids[ids != self._unk] if self._unk is not None else ids
+
+    def unwritable(self, text: str) -> list[str]:
+        """Characters of `text` this model has no token for. They are dropped from training."""
+        if self._unk is None:
+            return []
+        out = []
+        for c in clean(text).replace(" ", ""):
+            if c not in self._unwritable:
+                self._unwritable[c] = self._unk in self._encode(c).tolist()
+            if self._unwritable[c]:
+                out.append(c)
+        return out
 
     def loss(self, waves: list[torch.Tensor], texts: list[str]) -> tuple[torch.Tensor, int]:
         """CTC loss summed over the batch, and the number of target tokens to divide it by."""
@@ -150,6 +173,9 @@ class Tiny:
 
     def tokens(self, text: str) -> torch.Tensor:
         return torch.tensor([self.LETTERS.index(c) + 1 for c in clean(text) if c in self.LETTERS])
+
+    def unwritable(self, text: str) -> list[str]:
+        return [c for c in clean(text) if c not in self.LETTERS]
 
     def loss(self, waves, texts):
         logits, frames = self._logits(waves)
