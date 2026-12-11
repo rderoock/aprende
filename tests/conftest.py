@@ -1,6 +1,5 @@
 import io
 import math
-import shutil
 import struct
 import wave
 from pathlib import Path
@@ -31,19 +30,21 @@ def speech(text: str, rate: int = 16000) -> bytes:
 WORDS = ["abc", "cab", "bca", "acb", "bac", "cba", "aab", "bbc", "cca", "abab", "caca", "bcbc", "aacc", "bbaa"]
 
 
-def charter_text(training: bool = True, encrypt: bool = True) -> str:
+def charter_text(training: bool = True, encrypt: bool = True, words=()) -> str:
     text = (Path(__file__).parent / "charter.md").read_text(encoding="utf-8")   # Sala's example charter
     text = text.replace("training: false", f"training: {str(training).lower()}")
+    if words:
+        text = text.replace("words: []", "words:\n" + "".join(f"  - {w}\n" for w in words))
     return text.replace("  encrypt: false", f"  encrypt: {str(encrypt).lower()}")
 
 
 @pytest.fixture
 def make_drive(tmp_path):
-    def make(training=True, encrypt=True, consent_every=1, words=WORDS) -> Path:
+    def make(training=True, encrypt=True, consent_every=1, words=WORDS, group_words=()) -> Path:
         root = tmp_path / "data"
         vault = Vault.create(root, PASSPHRASE) if encrypt else None
         store = Storage(root, vault)
-        (root / "charter.md").write_text(charter_text(training, encrypt), encoding="utf-8")
+        (root / "charter.md").write_text(charter_text(training, encrypt, group_words), encoding="utf-8")
         for i, word in enumerate(words):
             store.save_sample("es", speech(word), word, encrypt, train=(i % consent_every == 0))
         return root

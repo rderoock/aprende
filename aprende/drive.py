@@ -22,12 +22,19 @@ class DriveError(Exception):
     pass
 
 
+def say_words(score: dict) -> str:
+    """How a score did on the group's own words, for printing."""
+    w = score.get("words")
+    return f"; palabras del grupo / group's words: {w['heard']} de / of {w['said']}" if w else ""
+
+
 @dataclass
 class Sample:
     id: str
     language: str
     wav: bytes
     text: str
+    uses: tuple[str, ...] = ("test", "train")
 
     @property
     def seconds(self) -> float:
@@ -76,12 +83,30 @@ class Drive:
         self.check_allowed()
         out = []
         for item in self.storage.list_samples():
-            if item["language"] != language or "train" not in self.storage.sample_uses(language, item["id"]):
+            if item["language"] != language:
+                continue
+            uses = tuple(self.storage.sample_uses(language, item["id"]))
+            if "train" not in uses:
                 continue
             found = self.storage.read_sample(language, item["id"])
             if found:
-                out.append(Sample(item["id"], language, found[0], found[1].strip()))
+                out.append(Sample(item["id"], language, found[0], found[1].strip(), uses))
         return out
+
+    def consented(self, language: str) -> set[str]:
+        """Ids of the samples in `language` that may be trained on today."""
+        return {item["id"] for item in self.storage.list_samples() if item["language"] == language
+                and "train" in self.storage.sample_uses(language, item["id"])}
+
+    def held_out_before(self, language: str) -> set[str]:
+        """Samples earlier models were scored on. They stay held out, so scores stay comparable."""
+        return {i for report in self.models(language) for i in report.get("held_out", [])}
+
+    def withdrawn(self, language: str, report: dict) -> list[str]:
+        """Samples this model was trained on that have since been deleted or lost their consent.
+        A trained model can't forget them; the group has to retrain without them and stop using it."""
+        now = self.consented(language)
+        return [i for i in report.get("trained_on", []) if i not in now]
 
     def save_model(self, language: str, weights: bytes, report: dict) -> str:
         """Write a trained model and its report to data/models/<language>/, encrypted if the drive is."""
