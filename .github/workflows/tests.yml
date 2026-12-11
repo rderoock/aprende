@@ -67,6 +67,6 @@ jobs:
           sed 's/training: false/training: true/' tests/charter.md > /tmp/charter.md
           .venv/bin/python scripts/corpus_drive.py ${{ inputs.language }} /tmp/drive/data --count 40 --max-seconds 39 --charter /tmp/charter.md
       - name: Train, with no network
-        run: sudo unshare --net -- sudo -u "$USER" --preserve-env=COMUN_PASSPHRASE,HOME .venv/bin/python -m aprende train /tmp/drive/data --language ${{ inputs.language }} --base ${{ inputs.base }} --epochs 2 --layers 4 --device cpu --allow-swap --hours 1.5 --min-samples 5
+        run: sudo --preserve-env=COMUN_PASSPHRASE,HOME unshare --net -- sudo -u "$USER" --preserve-env=COMUN_PASSPHRASE,HOME .venv/bin/python -m aprende train /tmp/drive/data --language ${{ inputs.language }} --base ${{ inputs.base }} --epochs 2 --layers 4 --device cpu --allow-swap --hours 1.5 --min-samples 5
       - run: .venv/bin/python -m aprende check /tmp/drive/data
       - run: .venv/bin/python scripts/check_saved_model.py /tmp/drive/data ${{ inputs.language }}
