@@ -2,11 +2,11 @@
 
 [Español](LEEME.md)
 
-Aprende Común trains a group's own speech model on recordings the group keeps. It is the second tool of Común, after [Sala Común](https://github.com/rderoock/comun).
+Aprende Común trains a group's own speech model on recordings the group keeps. It is the second tool of Común, after [Sala Común](https://github.com/rderoock/comun) for meetings. The third is [Morral Común](https://github.com/rderoock/morral), an offline assistant on Tails.
 
 The recordings are Sala's language samples: short clips with what was said, typed the community's way, saved encrypted on the group's drive. Each person agrees separately to the sample being used for testing and for training, and the group's charter has to allow training at all.
 
-The drive is carried, not uploaded. On a computer with more power (a desktop with a GPU at an organization the group trusts), Aprende unlocks the drive with the group's passphrase, reads the samples into memory, fine-tunes Meta's Omnilingual speech model, scores it on samples it did not train on, and writes the trained model and a report back to the drive, encrypted. Nothing else is written to that computer, but it does see the samples in memory while it trains, so it has to be one the group trusts (see [SECURITY.md](SECURITY.md)). Back in Sala, the group compares the scores and decides whether to use the model.
+Someone carries the drive to a computer with more power, such as a desktop with a GPU at an organization the group trusts. There Aprende unlocks the drive with the group's passphrase, reads the samples into memory, fine-tunes Meta's Omnilingual speech model, scores it on samples it did not train on, and writes the trained model and a report back to the drive, encrypted. Nothing is uploaded and nothing else is written to that computer, but it does see the samples in memory while it trains, so the group has to trust it (see [SECURITY.md](SECURITY.md)). Back in Sala, the group compares the scores and decides whether to use the model.
 
 ## Use
 
@@ -27,13 +27,13 @@ Then, with the drive plugged in:
 
 By default it trains the top 8 layers of `omniASR_CTC_300M`. `--layers all` and `--base omniASR_CTC_1B` need a GPU.
 
-## What is held out
+## How a model is scored
 
-About one sample in five is never trained on, picked by a hash of its id, so it stays held out as the group adds more. The before and after scores come from those samples, so they are honest, but small: with 20 samples, the score rests on four.
+About one sample in five is never used for training. A hash of each sample's id decides which, so the same samples stay out as the group adds more. The before and after scores come only from them, so a model is never scored on what it trained on. With 20 samples, though, the score rests on four.
 
 ## Status
 
-Early prototype. The tests (`python -m pytest tests/`) train a tiny stand-in model on every change. A manual job fine-tunes the real model on Meta's public corpus to check the pipeline end to end; the base model has seen that corpus, so the job proves it works, not how much a group's own recordings help. That needs a community's recordings.
+Early prototype. The tests (`python -m pytest tests/`) train a tiny stand-in model on every change. A manual job fine-tunes the real model on Meta's public corpus to check the pipeline end to end; the base model has already heard that corpus, so the job only shows that the pipeline runs. How much a group's own recordings help can only be measured on them.
 
 First run (December 2026), Western Juxtlahuaca Mixtec, 40 clips from the corpus: 32 trained on (15 minutes of speech), 8 held out. Two passes over the top 4 layers took 22 minutes on a 2-core cloud machine with no GPU. Letters wrong on the held-out clips went from 35% to 19%, and the model reloaded from the encrypted drive heard all 8 the same way.
 
