@@ -6,6 +6,7 @@ import datetime as dt
 import hashlib
 import io
 import random
+import re
 import time
 from collections import Counter
 from importlib.metadata import PackageNotFoundError, version
@@ -20,6 +21,7 @@ from .drive import Drive, DriveError, Sample, say_words
 from .model import RATE, fingerprint, waveform
 
 HELD_OUT = 0.2
+SCORED = re.compile(r"[\w']")   # what Sala's score compares: letters, digits, apostrophes
 
 
 def split(samples: list[Sample], keep_out: set[str] = frozenset()) -> tuple[list[Sample], list[Sample]]:
@@ -139,7 +141,8 @@ def train(drive: Drive, language: str, model, *, epochs: int = 10, lr: float = 2
     train_set, held_out = split(samples, drive.held_out_before(language))
     minutes = round(sum(len(waves[s.id]) for s in train_set) / RATE / 60, 1)
     log(f"  {len(train_set)} samples to train on ({minutes} min), {len(held_out)} held out to score.")
-    unwritable = Counter(c for s in samples for c in model.unwritable(s.text))
+    # Punctuation isn't scored and the model never writes it; a missing letter or apostrophe matters.
+    unwritable = Counter(c for s in samples for c in model.unwritable(s.text) if SCORED.match(c))
     if unwritable:
         shown = ", ".join(f"{c} ({n})" for c, n in unwritable.most_common())
         log(f"  ! {model.name} no puede escribir / can't write: {shown}\n"

@@ -73,7 +73,7 @@ def test_only_samples_agreed_for_testing_are_held_out():
 
 def test_the_report_names_letters_the_model_cant_write_and_scores_the_groups_words(make_drive):
     root = make_drive(group_words=["abc", "cab"])
-    Storage(root, Vault.unlock(root, PASSPHRASE)).save_sample("es", speech("abc"), "abꞌc", True, train=True)
+    Storage(root, Vault.unlock(root, PASSPHRASE)).save_sample("es", speech("abc"), "abꞌc, <ab>.", True, train=True)
     drive = Drive(root, PASSPHRASE)
     report, _ = train(drive, "es", Tiny(), epochs=1, lr=1e-2, top_layers=None, log=lambda *_: None)
     assert report["unwritable"] == {"ꞌ": 1}

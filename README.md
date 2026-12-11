@@ -41,7 +41,7 @@ A person can have their sample deleted in Sala at any time. A trained model can'
 
 Early prototype. The tests (`python -m pytest tests/`) train a tiny stand-in model on every change. A manual job fine-tunes the real model on Meta's public corpus to check the pipeline end to end; the base model has already heard that corpus, so the job only shows that the pipeline runs. How much a group's own recordings help can only be measured on them.
 
-First run (December 2026), Western Juxtlahuaca Mixtec, 40 clips from the corpus: 32 trained on (15 minutes of speech), 8 held out. Two passes over the top 4 layers took 22 minutes on a 2-core cloud machine with no GPU. Letters wrong on the held-out clips went from 35% to 19%, and the model reloaded from the encrypted drive heard all 8 the same way.
+First run (December 2026), Western Juxtlahuaca Mixtec, 40 clips from the corpus: 32 trained on (15 minutes of speech), 8 held out. Two passes over the top 4 layers took 22 minutes on a 2-core cloud machine with no GPU. Letters wrong on the held-out clips went from 35% to 19%, and the model reloaded from the encrypted drive heard all 8 the same way. A second run, on a different split and with the network switched off, went from 66% to 17% on 11 held-out clips. Scores this far apart on so few clips are a reason to wait for more samples before trusting any one number.
 
 In Sala, the facilitator page lists the drive's models with their scores. Using one is a rule change the group votes on; Sala then loads it over Meta's model for meetings in that language.
 
