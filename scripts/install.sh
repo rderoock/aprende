@@ -3,6 +3,8 @@
 #
 #   scripts/install.sh                 CPU (slow; fine for testing, a night for small sets)
 #   scripts/install.sh --gpu           NVIDIA GPU with a recent driver (CUDA 12.8 builds)
+#   scripts/install.sh --text          also set up translation add-ons: downloads the text model (about 8 GB)
+#                                      and llama.cpp's converter. Works on a Mac with Apple silicon too.
 #   COMUN_SOURCE=../comun scripts/install.sh   use a local copy of Sala instead of the pinned commit
 #
 # Everything goes in .venv here. Training data never touches this machine's disk; the base model
@@ -13,12 +15,18 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 # Sala at a tested commit.
-COMUN_SOURCE="${COMUN_SOURCE:-git+https://github.com/rderoock/comun@d146278088e88a0e87bbbc896b7a2308e06911a8}"
+COMUN_SOURCE="${COMUN_SOURCE:-git+https://github.com/rderoock/comun@dd50c52455f0f9f2e6d9a0e5a80d9e2bcb08079a}"
 OMNI_SOURCE="https://github.com/facebookresearch/omnilingual-asr/archive/81f51e224ce9e74b02cc2a3eaf21b2d91d743455.tar.gz"
+# The same llama.cpp as Sala's installer, so an add-on is converted for the llama-server that will load it.
+LLAMA_TAG="b13133"
+LLAMA_COMMIT="6a7b0a01df6f28d5784e9dfcc6c2cadac60a0839"
+TEXT_BASE="Qwen/Qwen3-4B"
 GPU=0
+TEXT=0
 for arg in "$@"; do
   case "$arg" in
     --gpu) GPU=1 ;;
+    --text) TEXT=1 ;;
     -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
@@ -42,4 +50,15 @@ $PIP install --quiet "omnilingual-asr @ $OMNI_SOURCE" "pyarrow>=20,<21"
 $PIP install --quiet -e "$HERE"
 echo "Downloading the base model (about 1.2 GB) so training can run with the network off."
 "$HERE/.venv/bin/python" -c "from aprende.model import load; load('omniASR_CTC_300M')"
+if [ "$TEXT" = 1 ]; then
+  $PIP install --quiet "peft>=0.15" "transformers>=4.56" sentencepiece protobuf safetensors huggingface_hub pyyaml tqdm
+  if [ ! -f "$HERE/llama.cpp/convert_lora_to_gguf.py" ]; then
+    rm -rf "$HERE/llama.cpp"
+    git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp "$HERE/llama.cpp"
+    [ "$(git -C "$HERE/llama.cpp" rev-parse HEAD)" = "$LLAMA_COMMIT" ] || { echo "llama.cpp $LLAMA_TAG is not the expected commit." >&2; exit 1; }
+  fi
+  echo "Downloading the text model $TEXT_BASE (about 8 GB) so training can run with the network off."
+  "$HERE/.venv/bin/python" -c "from huggingface_hub import snapshot_download; snapshot_download('$TEXT_BASE')"
+  echo "Ready for add-ons: $HERE/.venv/bin/python -m aprende text /path/to/drive/data --language jmx_Latn"
+fi
 echo "Ready: $HERE/.venv/bin/python -m aprende check /path/to/drive/data"

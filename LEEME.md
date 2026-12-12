@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Aprende Común entrena un modelo de voz propio del grupo con grabaciones que el grupo guarda. Es la segunda herramienta de Común, después de [Sala Común](https://github.com/rderoock/comun), para reuniones. La tercera es [Morral Común](https://github.com/rderoock/morral), un asistente sin internet en Tails.
+Aprende Común entrena un modelo de voz propio del grupo con grabaciones que el grupo guarda, y un complemento de traducción para el modelo de texto con las traducciones que se graban junto a ellas. Es la segunda herramienta de Común, después de [Sala Común](https://github.com/rderoock/comun), para reuniones. La tercera es [Morral Común](https://github.com/rderoock/morral), un asistente sin internet en Tails.
 
 Las grabaciones son las muestras de idioma de Sala: clips cortos con lo que se dijo, escrito como lo escribe la comunidad, guardados cifrados en la memoria del grupo. Cada persona da permiso para que su muestra sirva para probar modelos, y puede dar otro para entrenar. La carta del grupo tiene que permitir entrenar.
 
@@ -34,6 +34,21 @@ Además de las letras con error, el informe cuenta cuántas de las palabras del 
 ## Si alguien retira su muestra
 
 Cualquier persona puede pedir que se borre su muestra en Sala. Un modelo entrenado no la puede olvidar, así que `check` señala cada modelo entrenado con una muestra que ya se borró o perdió el permiso. El grupo vuelve a entrenar sin ella y vota en Sala para cambiar de modelo, o regresa al de Meta.
+
+## Complementos de traducción
+
+La misma unidad también puede enseñarle la lengua del grupo al modelo de texto. Con la regla `translations` de la carta, una muestra lleva su traducción al español o al inglés, y quien habló decide si el par puede enseñar al modelo de texto. Entonces:
+
+```
+scripts/install.sh --text       # una vez, con internet: el modelo de texto (unos 8 GB) y el convertidor de llama.cpp
+.venv/bin/python -m aprende text /media/unidad/data --language jmx_Latn --into es
+```
+
+`text` entrena un complemento (un LoRA, de unas decenas de megabytes) con los pares en las dos direcciones, con el mismo texto que envía el taller de Sala. Necesita al menos 20 pares y se niega si la carta no guarda traducciones o si la computadora usa swap en disco. Lo cómodo es una GPU de 12 GB o más; una Mac con Apple silicon y buena memoria debería servir, y con solo CPU tarda muchas horas. Cerca de un par de cada cinco se aparta (según un hash de su id, y todos los complementos siguientes lo respetan), y el complemento se convierte al archivo GGUF que carga el llama-server de Sala y se guarda cifrado en `addons/` en la unidad.
+
+La calificación que imprime `text` es una medida aproximada de parecido de letras (chrF) en los pares apartados, con el modelo de tamaño completo. Sala usa una versión más pequeña, así que es solo una pista. En Sala, quienes hablan la lengua comparan las traducciones del modelo con y sin el complemento en esas mismas frases, y el grupo puede proponer usarlo solo después de cinco comparaciones. Si un par se borra o pierde su permiso después de entrenar, `check` y Sala marcan el complemento; no puede olvidar el par, así que se entrena otro sin él.
+
+Unas decenas de frases enseñan las palabras y la forma de decir del grupo. No enseñan la lengua, y la comparación en Sala es la manera de saber qué aprendió. Las pruebas entrenan un modelo de juguete y convierten el resultado con el convertidor real de llama.cpp; un llama-server real confirma que el complemento está apagado por defecto y encendido en una sola petición. Todavía no se ha entrenado el modelo de 4B.
 
 ## Estado
 

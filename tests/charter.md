@@ -74,6 +74,9 @@ samples: true
 # Samples may also train the group's own model, if the person recorded agrees: true | false
 # Las muestras pueden entrenar un modelo propio del grupo, si la persona lo permite.
 training: false
+
+# Samples may carry a translation (as examples, and to train an add-on): true | false
+translations: false
 ---
 
 # Carta del grupo

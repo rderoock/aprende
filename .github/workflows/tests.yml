@@ -35,8 +35,37 @@ jobs:
           python-version: "3.12"
       - run: pip install ./comun pytest
       - run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e .
+      - run: pip install -e . peft transformers sentencepiece
       - run: python -m pytest -q tests/
+
+  addon-with-llama-cpp:
+    # The add-on goes through llama.cpp's real converter and is loaded by a real llama-server.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - name: Sala
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          repository: rderoock/comun
+          ref: ${{ env.COMUN_REF }}
+          path: comun
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - name: llama.cpp, at the commit Sala uses
+        run: |
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch b13133 https://github.com/ggml-org/llama.cpp llama.cpp
+          test "$(git -C llama.cpp rev-parse HEAD)" = 6a7b0a01df6f28d5784e9dfcc6c2cadac60a0839
+          cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF >/dev/null
+          cmake --build llama.cpp/build --target llama-server -j 4
+      - run: pip install ./comun pytest
+      - run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e . peft transformers sentencepiece protobuf safetensors pyyaml tqdm
+      - run: python -m pytest -q tests/test_text.py
+        env:
+          COMUN_LLAMA_CPP: ${{ github.workspace }}/llama.cpp
+          COMUN_LLAMA_SERVER: ${{ github.workspace }}/llama.cpp/build/bin/llama-server
 
   real-model:
     # Manual: fine-tune the real model on Meta's public corpus and check the saved model.

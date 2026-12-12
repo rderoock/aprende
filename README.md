@@ -2,7 +2,7 @@
 
 [Español](LEEME.md)
 
-Aprende Común trains a group's own speech model on recordings the group keeps. It is the second tool of Común, after [Sala Común](https://github.com/rderoock/comun) for meetings. The third is [Morral Común](https://github.com/rderoock/morral), an offline assistant on Tails.
+Aprende Común trains a group's own speech model on recordings the group keeps, and a translation add-on for the text model from the translations people record with them. It is the second tool of Común, after [Sala Común](https://github.com/rderoock/comun) for meetings. The third is [Morral Común](https://github.com/rderoock/morral), an offline assistant on Tails.
 
 The recordings are Sala's language samples: short clips with what was said, typed the community's way, saved encrypted on the group's drive. Each person agrees to their sample being used to test models, and can also agree to it being used for training. The group's charter has to allow training at all.
 
@@ -36,6 +36,21 @@ Besides letters wrong, the report counts how many of the group's own words (the 
 ## Withdrawing a sample
 
 A person can have their sample deleted in Sala at any time. A trained model can't forget it, so `check` lists every model trained on a sample that has since been deleted or lost its consent. The group trains again without it and votes in Sala to switch, or goes back to Meta's model.
+
+## Translation add-ons
+
+The same drive can also teach the text model the group's language. With the charter's `translations` rule on, a sample carries its Spanish or English translation, and the speaker decides whether the pair may teach the text model. Then:
+
+```
+scripts/install.sh --text       # once, online: the text model (about 8 GB) and llama.cpp's converter
+.venv/bin/python -m aprende text /media/drive/data --language jmx_Latn --into es
+```
+
+`text` trains an add-on (a LoRA, a few tens of megabytes) on the pairs in both directions, using the same prompt Sala's workshop sends. It needs at least 20 pairs and refuses if the charter doesn't keep translations or the computer swaps to disk. A GPU with 12 GB or more is the comfortable way; a Mac with Apple silicon and plenty of memory should also work, and a CPU alone takes many hours. About one pair in five is held out, picked by a hash of its id and kept out by every later add-on, and the add-on is converted to the GGUF file Sala's llama-server loads and saved encrypted in `addons/` on the drive.
+
+The score `text` prints is a rough letter-overlap measure (chrF) on held-out pairs, run on the full-size model. Sala runs a smaller version, so the score is only a hint. In Sala, speakers compare the model's translations with and without the add-on on those same sentences, and the group can propose using it only after five comparisons. A pair that is deleted or loses its consent after training marks the add-on in `check` and in Sala; it can't forget the pair, so the group trains again without it.
+
+A few dozen sentences teach the group's words and phrasing. They don't teach the language, and the comparison in Sala is how the group finds out what the add-on learned. The tests train a tiny stand-in model and convert the result with llama.cpp's real converter; a real llama-server then confirms the add-on is off by default and on for a single request. Training the 4B model itself has not been run yet.
 
 ## Status
 

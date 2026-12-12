@@ -6,7 +6,7 @@ from conftest import PASSPHRASE, WORDS
 
 def test_only_samples_with_training_consent_are_read(make_drive):
     drive = Drive(make_drive(consent_every=2), PASSPHRASE)
-    assert drive.summary() == {"es": {"samples": len(WORDS), "train": len(WORDS[::2])}}
+    assert drive.summary() == {"es": {"samples": len(WORDS), "train": len(WORDS[::2]), "pairs": 0}}
     assert sorted(s.text for s in drive.training_samples("es")) == sorted(WORDS[::2])
 
 

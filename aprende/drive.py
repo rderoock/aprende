@@ -68,15 +68,44 @@ class Drive:
             raise DriveError("The charter does not allow training on samples. The group can change the "
                              "training rule by vote in Sala. / La carta no permite entrenar con las muestras.")
 
+    def check_text_allowed(self) -> None:
+        if not (self.charter.samples and self.charter.translations):
+            raise DriveError("The charter does not keep translations with samples. The group can change the "
+                             "translations rule by vote in Sala. / La carta no guarda traducciones con las muestras.")
+
     def summary(self) -> dict[str, dict[str, int]]:
-        """Per language: how many samples there are, and how many may be used for training."""
+        """Per language: how many samples there are, how many may be used for training, and how many
+        translation pairs may teach the text model."""
         out: dict[str, dict[str, int]] = {}
         for item in self.storage.list_samples():
-            row = out.setdefault(item["language"], {"samples": 0, "train": 0})
+            row = out.setdefault(item["language"], {"samples": 0, "train": 0, "pairs": 0})
             row["samples"] += 1
             if "train" in self.storage.sample_uses(item["language"], item["id"]):
                 row["train"] += 1
+        for pair in self.storage.translation_pairs():
+            out.setdefault(pair["language"], {"samples": 0, "train": 0, "pairs": 0})["pairs"] += 1
         return out
+
+    def text_pairs(self, language: str, into: str) -> list[dict]:
+        """Sentences in `language` with their translation into `into`, whose speaker agreed to teach the
+        text model. Read into memory, never copied."""
+        self.check_text_allowed()
+        return [p for p in self.storage.translation_pairs(into) if p["language"] == language and p["text"].strip()
+                and p["translation"].strip()]
+
+    def addons(self, language: str) -> list[dict]:
+        """Reports of the translation add-ons trained for `language`, newest first."""
+        return [(self.storage.addon_report(language, a["id"]) or {}) | {"id": a["id"]}
+                for a in self.storage.list_addons() if a["language"] == language]
+
+    def withdrawn_pairs(self, report: dict) -> list[str]:
+        """Pairs this add-on was trained on that have since been deleted or lost their consent. An add-on
+        can't forget them; the group has to retrain without them and stop using it."""
+        now = {p["id"] for p in self.storage.translation_pairs()}
+        return [i for i in report.get("trained_on", []) if i not in now]
+
+    def save_addon(self, language: str, gguf: bytes, report: dict) -> str:
+        return self.storage.save_addon(language, gguf, report)
 
     def training_samples(self, language: str) -> list[Sample]:
         """Samples in `language` whose speaker agreed to training. Read into memory, never copied."""
