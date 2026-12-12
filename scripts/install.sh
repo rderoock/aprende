@@ -15,7 +15,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 # Sala at a tested commit.
-COMUN_SOURCE="${COMUN_SOURCE:-git+https://github.com/rderoock/comun@dd50c52455f0f9f2e6d9a0e5a80d9e2bcb08079a}"
+COMUN_SOURCE="${COMUN_SOURCE:-git+https://github.com/rderoock/comun@4b7c8f06bfca0258e5fd58571b20abac1484cbe5}"
 OMNI_SOURCE="https://github.com/facebookresearch/omnilingual-asr/archive/81f51e224ce9e74b02cc2a3eaf21b2d91d743455.tar.gz"
 # The same llama.cpp as Sala's installer, so an add-on is converted for the llama-server that will load it.
 LLAMA_TAG="b13133"

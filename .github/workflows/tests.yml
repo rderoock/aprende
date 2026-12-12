@@ -35,7 +35,7 @@ jobs:
           python-version: "3.12"
       - run: pip install ./comun pytest
       - run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e . peft transformers sentencepiece
+      - run: pip install -e . peft transformers sentencepiece tiktoken protobuf
       - run: python -m pytest -q tests/
 
   addon-with-llama-cpp:
@@ -61,7 +61,7 @@ jobs:
           cmake --build llama.cpp/build --target llama-server -j 4
       - run: pip install ./comun pytest
       - run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e . peft transformers sentencepiece protobuf safetensors pyyaml tqdm
+      - run: pip install -e . peft transformers sentencepiece tiktoken protobuf safetensors pyyaml tqdm
       - run: python -m pytest -q tests/test_text.py
         env:
           COMUN_LLAMA_CPP: ${{ github.workspace }}/llama.cpp
