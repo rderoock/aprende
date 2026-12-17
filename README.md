@@ -2,62 +2,63 @@
 
 [Español](LEEME.md)
 
-Aprende Común trains a group's own speech model on recordings the group keeps, and a translation add-on for the text model from the translations people record with them. It is the second tool of Común, after [Sala Común](https://github.com/rderoock/comun) for meetings. The third is [Morral Común](https://github.com/rderoock/morral), an offline assistant on Tails. A fourth, Enseña Común, is an early prototype: [Serambi](https://github.com/rderoock/serambi).
+Aprende Común helps a group's own computers understand its language better. From recordings people agree to share, it trains a speech model that hears the group better, and a small add-on that teaches the text model to translate the group's words. The group votes on whether to use either one.
 
-The recordings are Sala's language samples: short clips with what was said, typed the community's way, saved encrypted on the group's drive. Each person agrees to their sample being used to test models, and can also agree to it being used for training. The group's charter has to allow training at all.
+**Early prototype.** It has been run on public recordings, not yet with a group. See [what has been tested](#what-has-been-tested).
 
-Someone carries the drive to a computer with more power, such as a desktop with a GPU at an organization the group trusts. There Aprende unlocks the drive with the group's passphrase, reads the samples into memory, fine-tunes Meta's Omnilingual speech model, scores it on samples it did not train on, and writes the trained model and a report back to the drive, encrypted. Nothing is uploaded and nothing else is written to that computer, but it does see the samples in memory while it trains, so the group has to trust it (see [SECURITY.md](SECURITY.md)). Back in Sala, the group compares the scores and decides whether to use the model.
+## How it works for a group
 
-## Use
+1. In [Sala Común](https://github.com/rderoock/comun), people record short samples of their language and type what was said, the way the community writes it. Each person decides whether their sample may only be used to test models or also to train them. The group's charter has to allow training at all.
+2. Someone carries the group's drive, which is encrypted, to a more powerful computer at an organization the group trusts.
+3. There, Aprende trains a model from the samples, scores it on samples it did not train on, and writes the model and a report back to the drive, encrypted. Nothing is uploaded and nothing is left on that computer. It does see the samples while it trains, which is why the computer has to be one the group trusts ([SECURITY.md](SECURITY.md)).
+4. Back in Sala, the group looks at the scores and votes on whether to use the new model.
 
-Once, with internet, on the computer that trains. This also downloads Meta's base model, so training itself needs no network:
+## What the scores mean
+
+About one sample in five is set aside and never used for training, and every model the group compares is scored on the same set-aside samples. With few samples, a score rests on very few clips: with 20 samples, on four. The set-aside samples can include voices the model trained on, so the score shows how well it hears the people who recorded, not how it would hear someone new.
+
+The report also counts how many of the group's own words (names, places, terms) the model heard right, and lists any letters of the group's alphabet the base model cannot write.
+
+## Taking a sample back
+
+Anyone can delete their sample in Sala at any time. A trained model cannot forget it, so Aprende flags every model trained on a sample that was later deleted or lost its consent. The group then trains again without it, or goes back to Meta's model.
+
+## Translation add-ons
+
+When the charter keeps translations, a sample can carry its Spanish or English translation, and the speaker decides whether that pair may teach the text model. With 20 pairs or more, Aprende can train a small add-on. In Sala, speakers then compare the model's translations with and without it, and the group can only propose using it after comparing at least five sentences. A few dozen sentences teach the group's words and phrasing, not the language. The comparison is how the group finds out what the add-on learned.
+
+## What has been tested
+
+- **Speech model.** Two runs in December 2026 on 40 clips of Western Juxtlahuaca Mixtec from Meta's public corpus, on a small cloud machine with no GPU. Letters wrong on set-aside clips went from 35% to 19% in the first run and from 66% to 17% in the second. Meta's model had already heard that corpus, so this shows the process works, not how much a group's own recordings would help. Scores this far apart on so few clips are a reason to wait for more samples before trusting any one number.
+- **Translation add-on.** Tested only with a tiny stand-in model. Training the real text model has not been run yet.
+- No group has used Aprende.
+
+## For the person running the training
+
+Once, with internet (this also downloads Meta's base model, so training needs no network):
 
 ```
-scripts/install.sh --gpu        # or without --gpu: slow, but works
+scripts/install.sh --gpu        # or without --gpu: slow, but it works
 ```
 
-Then, with the drive plugged in:
+Then, with the group's drive plugged in:
 
 ```
 .venv/bin/python -m aprende check /media/drive/data
 .venv/bin/python -m aprende train /media/drive/data --language jmx_Latn --hours 8
 ```
 
-`check` shows what the drive holds, what the charter allows, and past models. `train` refuses if the charter does not allow training, if fewer than 10 samples have training consent, or if the computer swaps to disk (`sudo swapoff -a` first; zram is fine).
+`check` shows what the drive holds, what the charter allows, and past models, including any trained on samples that were later withdrawn. `train` refuses if the charter does not allow training, if fewer than 10 samples have training consent, or if the computer can swap to disk (run `sudo swapoff -a` first; zram is fine). The language code is the one Sala uses for the group's language. `--layers all` and `--base omniASR_CTC_1B` train more of the model and need a GPU.
 
-By default it trains the top 8 layers of `omniASR_CTC_300M`. `--layers all` and `--base omniASR_CTC_1B` need a GPU.
-
-## How a model is scored
-
-About one sample in five is never used for training. A hash of each sample's id picks most of them, and any sample an earlier model was scored on stays out as well, so every model the group compares is scored on the same samples plus new ones. A model is never scored on what it trained on. With 20 samples, though, the score rests on four. Sala doesn't record who is speaking, so the held-out samples can include voices the model trained on: the score measures how well it hears the people who recorded, and how it would hear someone new is untested.
-
-Besides letters wrong, the report counts how many of the group's own words (the charter's word list of names, places and terms) the model heard right. A model can get fewer letters wrong overall and still miss those. The report also lists any letters the base model has no way to write; they are left out of training and count as errors, so the group can see what its alphabet loses.
-
-## Withdrawing a sample
-
-A person can have their sample deleted in Sala at any time. A trained model can't forget it, so `check` lists every model trained on a sample that has since been deleted or lost its consent. The group trains again without it and votes in Sala to switch, or goes back to Meta's model.
-
-## Translation add-ons
-
-The same drive can also teach the text model the group's language. With the charter's `translations` rule on, a sample carries its Spanish or English translation, and the speaker decides whether the pair may teach the text model. Then:
+For translation add-ons:
 
 ```
-scripts/install.sh --text       # once, online: the text model (about 8 GB) and llama.cpp's converter
+scripts/install.sh --text       # once, online: the text model (about 8 GB)
 .venv/bin/python -m aprende text /media/drive/data --language jmx_Latn --into es
 ```
 
-`text` trains an add-on (a LoRA, a few tens of megabytes) on the pairs in both directions, using the same prompt Sala's workshop sends. It needs at least 20 pairs and refuses if the charter doesn't keep translations or the computer swaps to disk. A GPU with 12 GB or more is the comfortable way; a Mac with Apple silicon and plenty of memory should also work, and a CPU alone takes many hours. About one pair in five is held out, picked by a hash of its id and kept out by every later add-on, and the add-on is converted to the GGUF file Sala's llama-server loads and saved encrypted in `addons/` on the drive.
+A GPU with 12 GB or more is comfortable; a Mac with Apple silicon and plenty of memory should work; a processor alone takes many hours. Technical notes are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The score `text` prints is a rough letter-overlap measure (chrF) on held-out pairs, run on the full-size model. Sala runs a smaller version, so the score is only a hint. In Sala, speakers compare the model's translations with and without the add-on on those same sentences, and the group can propose using it only after five comparisons. A pair that is deleted or loses its consent after training marks the add-on in `check` and in Sala; it can't forget the pair, so the group trains again without it.
-
-A few dozen sentences teach the group's words and phrasing. They don't teach the language, and the comparison in Sala is how the group finds out what the add-on learned. The tests train a tiny stand-in model and convert the result with llama.cpp's real converter; a real llama-server then confirms the add-on is off by default and on for a single request. Training the 4B model itself has not been run yet.
-
-## Status
-
-Early prototype. The tests (`python -m pytest tests/`) train a tiny stand-in model on every change. A manual job fine-tunes the real model on Meta's public corpus to check the pipeline end to end; the base model has already heard that corpus, so the job only shows that the pipeline runs. How much a group's own recordings help can only be measured on them.
-
-First run (December 2026), Western Juxtlahuaca Mixtec, 40 clips from the corpus: 32 trained on (15 minutes of speech), 8 held out. Two passes over the top 4 layers took 22 minutes on a 2-core cloud machine with no GPU. Letters wrong on the held-out clips went from 35% to 19%, and the model reloaded from the encrypted drive heard all 8 the same way. A second run, on a different split and with the network switched off, went from 66% to 17% on 11 held-out clips. Scores this far apart on so few clips are a reason to wait for more samples before trusting any one number.
-
-In Sala, the facilitator page lists the drive's models with their scores. Using one is a rule change the group votes on; Sala then loads it over Meta's model for meetings in that language.
+Aprende is one of the [Común](https://rderoock.github.io/proyecto-comun/) tools, with [Sala](https://github.com/rderoock/comun), [Morral](https://github.com/rderoock/morral) and Enseña ([Serambi](https://github.com/rderoock/serambi), a prototype).
 
 AGPL-3.0-or-later (see LICENSE). Uses Meta's Omnilingual ASR and fairseq2 (Apache 2.0 and MIT) and PyTorch (BSD).
