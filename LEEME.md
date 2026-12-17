@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Aprende Común entrena un modelo de voz propio del grupo con grabaciones que el grupo guarda, y un complemento de traducción para el modelo de texto con las traducciones que se graban junto a ellas. Es la segunda herramienta de Común, después de [Sala Común](https://github.com/rderoock/comun), para reuniones. La tercera es [Morral Común](https://github.com/rderoock/morral), un asistente sin internet en Tails.
+Aprende Común entrena un modelo de voz propio del grupo con grabaciones que el grupo guarda, y un complemento de traducción para el modelo de texto con las traducciones que se graban junto a ellas. Es la segunda herramienta de Común, después de [Sala Común](https://github.com/rderoock/comun), para reuniones. La tercera es [Morral Común](https://github.com/rderoock/morral), un asistente sin internet en Tails. Una cuarta, Enseña Común, es un prototipo temprano: [Serambi](https://github.com/rderoock/serambi).
 
 Las grabaciones son las muestras de idioma de Sala: clips cortos con lo que se dijo, escrito como lo escribe la comunidad, guardados cifrados en la memoria del grupo. Cada persona da permiso para que su muestra sirva para probar modelos, y puede dar otro para entrenar. La carta del grupo tiene que permitir entrenar.
 

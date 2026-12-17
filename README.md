@@ -2,7 +2,7 @@
 
 [Español](LEEME.md)
 
-Aprende Común trains a group's own speech model on recordings the group keeps, and a translation add-on for the text model from the translations people record with them. It is the second tool of Común, after [Sala Común](https://github.com/rderoock/comun) for meetings. The third is [Morral Común](https://github.com/rderoock/morral), an offline assistant on Tails.
+Aprende Común trains a group's own speech model on recordings the group keeps, and a translation add-on for the text model from the translations people record with them. It is the second tool of Común, after [Sala Común](https://github.com/rderoock/comun) for meetings. The third is [Morral Común](https://github.com/rderoock/morral), an offline assistant on Tails. A fourth, Enseña Común, is an early prototype: [Serambi](https://github.com/rderoock/serambi).
 
 The recordings are Sala's language samples: short clips with what was said, typed the community's way, saved encrypted on the group's drive. Each person agrees to their sample being used to test models, and can also agree to it being used for training. The group's charter has to allow training at all.
 
