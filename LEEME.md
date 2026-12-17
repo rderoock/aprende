@@ -50,6 +50,8 @@ Después, con la memoria del grupo conectada:
 
 `check` muestra qué tiene la memoria, qué permite la carta y los modelos anteriores, incluidos los entrenados con muestras que luego se retiraron. `train` se niega si la carta no permite entrenar, si menos de 10 muestras tienen permiso para entrenar, o si la computadora puede pasar memoria al disco (corran antes `sudo swapoff -a`; zram está bien). El código de lengua es el mismo que usa Sala para la lengua del grupo. `--layers all` y `--base omniASR_CTC_1B` entrenan más del modelo y necesitan GPU.
 
+Las grabaciones exportadas de Serambi (Enseña Común) van a la misma memoria con `scripts/serambi_drive.py <lengua> <memoria> <archivos exportados>`. Solo se copian las grabaciones cuyo hablante aceptó pruebas o entrenamiento, y solo las que tienen permiso de entrenamiento sirven para entrenar.
+
 Para complementos de traducción:
 
 ```

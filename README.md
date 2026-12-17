@@ -50,6 +50,8 @@ Then, with the group's drive plugged in:
 
 `check` shows what the drive holds, what the charter allows, and past models, including any trained on samples that were later withdrawn. `train` refuses if the charter does not allow training, if fewer than 10 samples have training consent, or if the computer can swap to disk (run `sudo swapoff -a` first; zram is fine). The language code is the one Sala uses for the group's language. `--layers all` and `--base omniASR_CTC_1B` train more of the model and need a GPU.
 
+Recordings exported from Serambi (Enseña Común) go on the same drive with `scripts/serambi_drive.py <language> <drive> <export files>`. Only recordings whose speaker agreed to tool testing or training are copied, and only those with training consent can train.
+
 For translation add-ons:
 
 ```
