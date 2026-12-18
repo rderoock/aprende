@@ -50,3 +50,53 @@ def test_scene_needs_speaker_confirmation(tmp_path):
     f.write_text(json.dumps(export))
     r = import_exports([f], store, "zsm_Latn")
     assert (r.saved, r.training) == (1, 1)
+
+
+def make_pack(root, consent, checked=True, audio=True):
+    (root / "scenes").mkdir(parents=True)
+    (root / "audio").mkdir()
+    scene = {"id": "s1", "credit": {"told": "Makcik", "checked": {"by": "Makcik"} if checked else None, "consent": consent},
+             "turns": [{"text": "abc", "audio": "audio/a1.wav"}, {"text": "cab", "audio": "audio/missing.wav"}, {"text": "bca"}]}
+    (root / "scenes" / "s1.json").write_text(json.dumps(scene))
+    (root / "pack.json").write_text(json.dumps({"format": "comun-language-pack", "version": 1, "id": "x", "name": "X", "scenes": ["scenes/s1.json"]}))
+    if audio:
+        (root / "audio" / "a1.wav").write_bytes(speech("abc"))
+
+
+def test_pack_folder_and_zip_keep_consent(tmp_path):
+    import shutil
+    make_pack(tmp_path / "pack", {"improve": True, "document": True, "train": True})
+    shutil.make_archive(str(tmp_path / "pack"), "zip", tmp_path / "pack")
+    for source in (tmp_path / "pack", tmp_path / "pack.zip"):
+        d = tmp_path / f"drive-{source.suffix or 'dir'}"
+        store = Storage(d, Vault.create(d, PASSPHRASE))
+        r = import_exports([source], store, "zsm_Latn")
+        assert (r.saved, r.training) == (1, 1)
+        assert r.skipped == {"recording missing from file": 1, "no recording": 1}
+
+
+def test_pack_without_training_consent_only_tests(tmp_path):
+    make_pack(tmp_path / "p", {"improve": True, "document": True, "train": False})
+    store = Storage(tmp_path / "d", Vault.create(tmp_path / "d", PASSPHRASE))
+    r = import_exports([tmp_path / "p"], store, "zsm_Latn")
+    assert (r.saved, r.training) == (1, 0)
+
+
+def test_pack_documentation_only_or_unconfirmed_is_not_used(tmp_path):
+    make_pack(tmp_path / "doc", {"document": True})            # kept as documentation, not for models
+    make_pack(tmp_path / "unchecked", {"train": True}, checked=False)
+    store = Storage(tmp_path / "d", Vault.create(tmp_path / "d", PASSPHRASE))
+    r = import_exports([tmp_path / "doc", tmp_path / "unchecked"], store, "zsm_Latn")
+    assert r.saved == 0
+    assert "no consent to use" in r.skipped and "scene not confirmed by the speaker" in r.skipped
+
+
+def test_pack_path_cannot_leave_the_pack(tmp_path):
+    make_pack(tmp_path / "p", {"train": True})
+    (tmp_path / "secret.wav").write_bytes(speech("abc"))
+    scene = json.loads((tmp_path / "p/scenes/s1.json").read_text())
+    scene["turns"] = [{"text": "abc", "audio": "../secret.wav"}]
+    (tmp_path / "p/scenes/s1.json").write_text(json.dumps(scene))
+    store = Storage(tmp_path / "d", Vault.create(tmp_path / "d", PASSPHRASE))
+    r = import_exports([tmp_path / "p"], store, "zsm_Latn")
+    assert r.saved == 0 and r.skipped == {"recording missing from file": 1}

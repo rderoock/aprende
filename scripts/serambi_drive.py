@@ -3,6 +3,7 @@
     COMUN_PASSPHRASE=... python scripts/serambi_drive.py zsm_Latn /media/drive/data export1.json scene2.json
     python scripts/serambi_drive.py zsm_Latn /tmp/drive export.json --charter charter.md   # new drive
 
+Files can be Serambi exports (.json), or a language pack (a .zip, or a folder with pack.json).
 The language is the Omnilingual code Aprende trains for. Only recordings whose speaker agreed to tool testing
 or training are copied, with training allowed only where they agreed to training. See aprende/serambi.py.
 """
