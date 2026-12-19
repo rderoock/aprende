@@ -50,7 +50,7 @@ Then, with the group's drive plugged in:
 
 `check` shows what the drive holds, what the charter allows, and past models, including any trained on samples that were later withdrawn. `train` refuses if the charter does not allow training, if fewer than 10 samples have training consent, or if the computer can swap to disk (run `sudo swapoff -a` first; zram is fine). The language code is the one Sala uses for the group's language. `--layers all` and `--base omniASR_CTC_1B` train more of the model and need a GPU.
 
-Recordings exported from Serambi (Enseña Común) go on the same drive with `scripts/serambi_drive.py <language> <drive> <export files>`; the files can also be a language pack, as a folder or a zip ([format](https://github.com/rderoock/serambi/blob/main/docs/PACK-FORMAT.md)). Only recordings whose speaker agreed to tool testing or training are copied, and only those with training consent can train.
+Recordings exported from Enseña go on the same drive with `scripts/serambi_drive.py <language> <drive> <export files>`; the files can also be a language pack, as a folder or a zip ([format](https://github.com/rderoock/ensena/blob/main/docs/PACK-FORMAT.md)). Only recordings whose speaker agreed to tool testing or training are copied, and only those with training consent can train.
 
 For translation add-ons:
 
@@ -61,6 +61,6 @@ scripts/install.sh --text       # once, online: the text model (about 8 GB)
 
 A GPU with 12 GB or more is comfortable; a Mac with Apple silicon and plenty of memory should work; a processor alone takes many hours. Technical notes are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Aprende is one of the [Común](https://rderoock.github.io/proyecto-comun/) tools, with [Sala](https://github.com/rderoock/comun), [Morral](https://github.com/rderoock/morral) and Enseña ([Serambi](https://github.com/rderoock/serambi), a prototype).
+Aprende is one of the [Común](https://rderoock.github.io/proyecto-comun/) tools, with [Sala](https://github.com/rderoock/comun), [Morral](https://github.com/rderoock/morral) and [Enseña](https://github.com/rderoock/ensena) (a prototype).
 
 AGPL-3.0-or-later (see LICENSE). Uses Meta's Omnilingual ASR and fairseq2 (Apache 2.0 and MIT) and PyTorch (BSD).

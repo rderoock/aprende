@@ -50,7 +50,7 @@ Después, con la memoria del grupo conectada:
 
 `check` muestra qué tiene la memoria, qué permite la carta y los modelos anteriores, incluidos los entrenados con muestras que luego se retiraron. `train` se niega si la carta no permite entrenar, si menos de 10 muestras tienen permiso para entrenar, o si la computadora puede pasar memoria al disco (corran antes `sudo swapoff -a`; zram está bien). El código de lengua es el mismo que usa Sala para la lengua del grupo. `--layers all` y `--base omniASR_CTC_1B` entrenan más del modelo y necesitan GPU.
 
-Las grabaciones exportadas de Serambi (Enseña Común) van a la misma memoria con `scripts/serambi_drive.py <lengua> <memoria> <archivos exportados>`; los archivos también pueden ser un paquete de lengua, en carpeta o zip ([formato](https://github.com/rderoock/serambi/blob/main/docs/PACK-FORMAT.md)). Solo se copian las grabaciones cuyo hablante aceptó pruebas o entrenamiento, y solo las que tienen permiso de entrenamiento sirven para entrenar.
+Las grabaciones exportadas de Enseña van a la misma memoria con `scripts/serambi_drive.py <lengua> <memoria> <archivos exportados>`; los archivos también pueden ser un paquete de lengua, en carpeta o zip ([formato](https://github.com/rderoock/ensena/blob/main/docs/PACK-FORMAT.md)). Solo se copian las grabaciones cuyo hablante aceptó pruebas o entrenamiento, y solo las que tienen permiso de entrenamiento sirven para entrenar.
 
 Para complementos de traducción:
 
@@ -61,6 +61,6 @@ scripts/install.sh --text       # una vez, con internet: el modelo de texto (uno
 
 Una GPU de 12 GB o más es lo cómodo; una Mac con chip de Apple y bastante memoria debería funcionar; solo con el procesador tarda muchas horas. Las notas técnicas están en [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Aprende es una de las herramientas de [Común](https://rderoock.github.io/proyecto-comun/), con [Sala](https://github.com/rderoock/comun), [Morral](https://github.com/rderoock/morral) y Enseña ([Serambi](https://github.com/rderoock/serambi), un prototipo).
+Aprende es una de las herramientas de [Común](https://rderoock.github.io/proyecto-comun/), con [Sala](https://github.com/rderoock/comun), [Morral](https://github.com/rderoock/morral) y [Enseña](https://github.com/rderoock/ensena) (un prototipo).
 
 AGPL-3.0-or-later (ver LICENSE). Usa Omnilingual ASR y fairseq2 de Meta (Apache 2.0 y MIT) y PyTorch (BSD).
